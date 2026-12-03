@@ -68,6 +68,7 @@ Without a centralized RAM-based NameNode, OneFS still needs to track billions of
 - file of less the 8KB in case its enough to be inlined - 1 disk I/O. Reads directly from the inode which stores the data.
 file of 8KB (not inlined) - 2 disk I/Os. Reads the inode to get the address, then read one 8KB data block.
 256KB file - about 3 disk I/0s, one for the inode, 2 for the stripes units of data.
+http://www.unstructureddatatips.com/onefs-small-file-data-inlining/
 
 
 ### 3. Data Protection: FEC & Resilience
@@ -75,6 +76,22 @@ OneFS replaces HDFS's 3x replication with Forward Error Correction (erasure codi
 
 1. **FEC & Stripe Width:** How does $N+M$ Forward Error Correction protection work, and why do larger clusters achieve higher usable capacity (80%+) from it? Why does a `+2n` protection policy cost ~50% overhead on a 4-node cluster but only ~11% on a 20-node cluster?
 2. **The Write Path:** What are **Neighborhoods** and **Protection Partners**, and how do they manage fault domains in large clusters? When an HDFS client receives a write "ACK" from an Isilon node, where is the data physically located at that moment — RAM, local Journal, remote Journal, or disk? What roles do the Initiator and Participant nodes play?
+
+### 3. Data Protection: FEC & Resilience - Answers
+
+1. **FEC & Stripe Width:**
+- FEC, forward error correction protection - OneFS splits files into 128 KB stripe units and spreads data and parity blocks across multiple nodes and drives rather than locking them into fixed RAID groups. Parity uses a Reed-Solomon N+M model, where N is the stripe width (data nodes/units) and M is the number of error-correcting code (FEC/parity) blocks.
+- Larger clusters achieve higher usable capacity because the parity cost M depends only on how many failures you want to survive. It doesn't depend on how wide the stripe is. So the more data units you spread that fixed parity over, the smaller its share. That's the whole reason.
+- A `+2n` protection policy cost is ~50% overhead on a 4-node cluster but only ~11% on a 20-node cluster. overhead = part of disk that holds protection data. Parity is a fixed cost, `+2n` meaning 2 parity units per stripe, what changed is how many data units share that cost - that parity. 
+
+2. **The Write Path:** What are **Neighborhoods** and **Protection Partners**
+- A neighborhood is a fault domain inside a node pool. It's a group of nodes that OneFS treats as a unit when deciding where a file's data and parity go. A node pool that gets large is split into smaller groups of nodes to improve reliability. A neighborhood usually contains several disk pools and never extends beyond its node pool.
+- Protection Partners - is the idea of keaping a live copy of the partner's node file system journal.
+- The initiator - when a client connects to a node to write a file is talking a node which becomes the initiator, that node coordinates the whole write. Files are broken into smaller logical chunks called stripes before being
+written to the bottom half or Participant of a node (disk).
+- Managing fault domains in large clusters - 
+- The data after ACK from hdfs client is in the remote journal of the participant nodes. Not on the disk yet.
+
 
 ### 4. Storage Efficiency & the Job Engine
 Background jobs keep the cluster self-healing and balanced without manual intervention.
