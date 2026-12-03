@@ -41,6 +41,16 @@ OneFS uses a symmetric architecture: every node is identical, and there is no de
 1. **Symmetric Architecture:** How does OneFS's symmetric, "everything is everywhere" design differ from HDFS's NameNode/DataNode split? Why does this make traditional "data locality" obsolete? You don't need to dive deep into the back-end InfiniBand/Ethernet fabric itself — just understand the concept and the role it plays.
 2. **Quorum & Group State:** In a 10-node cluster, what is the minimum number of nodes required to maintain a **Write Quorum** ($\lfloor N/2 \rfloor + 1$)? If the cluster splits into two 5-node partitions due to a back-end switch failure, what state does the file system enter?
 
+### 1. The Foundation: Hardware & Architecture - Answer
+1. **Symmetric Architecture:** 
+- OneFS's design symetricly with no single point of failure because every node runs operation system which performs the same roles. Any-to-any failover. In contrast to hdfs, master slave architecture with NameNode as master, which stores the metadata of the data, the namenode it the single points of failure which coordinates, read write and block locations.
+- Tradinional "data locality" is obsolute. When a file written to the oneFS its sepereted to strips in different nodes with parity blocks. No single node holds the entire file.
+
+2. **Quorum & Group State:**
+- In a 10-node cluster, the minimum number of nodes required to maintain a Write quorum - 6. 10/2 + 1.
+- If cluster splits into two partitions, only one side can keep writing to prevent "split brain". In case of 5/5 split, non of the sides has a majority, so both halves become read-only.
+
+
 ### 2. The Logic of Storage: Metadata & Layout
 Without a centralized RAM-based NameNode, OneFS still needs to track billions of objects.
 
