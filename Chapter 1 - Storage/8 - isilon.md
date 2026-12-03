@@ -57,6 +57,17 @@ Without a centralized RAM-based NameNode, OneFS still needs to track billions of
 1. **Inodes & LINs:** What is a **LIN (Logical Inode Number)**, and how do static/dynamic inode structures and B-Trees (the Metatree and LIN Tree) replace the HDFS `FsImage`? If you move a file between directories, does its LIN change, and how does that affect B-Tree lookups?
 2. **Data Inlining:** What is Data Inlining, and why is it an optimization for small files (<128KB)? If a file is 8KB and the cluster uses 8KB inodes, how many disk I/O operations are required to read its data and metadata, compared to a 256KB file?
 
+### 2. The Logic of Storage: Metadata & Layout - Answers
+1. **Inodes & LINs:** What is a **LIN (Logical Inode Number)**
+- LIN (logical inode number) - A LIN is a unique 64-bit number that is specific to each file and directory in the file system tree. Identifying the number of LINs is one way to identify the number of files and directories. The LIN is the logical identity. There is exactly one per file. Inodes are the physical copies on drives. Each inode is one mirror of a file's LIN, and the number of mirrors depends on protection level.
+- static/dynamic inode structures and B-trees vs HDFS `FsImage` - FSImage is a persistent snapshot of an HDFS cluster's entire file Inodes are the physical copies on drives. In contrast to oneFS which spreads the metadata across every node's drives, in the same pool as the data and protected the same way. The LIN present its file the whole life. The LIN tree has static area with owner and size. And dynamic area connects to the b-trees, stores the ACLs and protection policy and the root of the next b-tree. The static area is optimized for speed, the dynamic area for flexibility.
+- Whan happened when moving a file between directories - If the source and destination are both under the same /ifs, a move is a metadata-only operation. No file data is copied. Only directory entries change. The LIN stays the same. So moving a 1 TB file takes about as long as moving a 1 KB file.
+
+2. **Data Inlining:**
+- Data inlining - 
+- Why its optimization for small files - 
+
+
 ### 3. Data Protection: FEC & Resilience
 OneFS replaces HDFS's 3x replication with Forward Error Correction (erasure coding).
 
