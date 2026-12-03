@@ -64,8 +64,10 @@ Without a centralized RAM-based NameNode, OneFS still needs to track billions of
 - Whan happened when moving a file between directories - If the source and destination are both under the same /ifs, a move is a metadata-only operation. No file data is copied. Only directory entries change. The LIN stays the same. So moving a 1 TB file takes about as long as moving a 1 KB file.
 
 2. **Data Inlining:**
-- Data inlining - 
-- Why its optimization for small files - 
+- Data inlining - Data inlining explicitly avoids allocation during write operations since small files do not require any data or protection blocks for their storage. Instead, the file content is stored directly in unused space within the file’s inode. or inline inodes, the metatree is no longer required, so data is stored directly in this area instead
+- file of less the 8KB in case its enough to be inlined - 1 disk I/O. Reads directly from the inode which stores the data.
+file of 8KB (not inlined) - 2 disk I/Os. Reads the inode to get the address, then read one 8KB data block.
+256KB file - about 3 disk I/0s, one for the inode, 2 for the stripes units of data.
 
 
 ### 3. Data Protection: FEC & Resilience
