@@ -104,7 +104,12 @@ Background jobs keep the cluster self-healing and balanced without manual interv
 1. **Job Engine & FlexProtect:**
 - job engine responsible for taking care of the health and maintenance of the cluster itself which runs across the entire cluster.
 - The impact policy has smartThrottling. This is an intelligent impact control mechanism for the job engine that automatically adjusts the job engine resource usage to maintain client protocol latencies within specified thresholds.
-The job engine allows up to three jobs to be run simultaneously. 
+The job engine allows up to three jobs to be run simultaneously.
+- The job engine runs MultiScan when single node joins the cluster (AutoBalance + Collect). Selection is per file. The job walks the files (by LIN in AutoBalanceLin) and picks which ones to restripe.
+2. **AutoBalance & SmartDedupe:**
+- AutoBlanace performs two operations - File-level rebalancing, Full-array rebalancing. For file-level rebalancing, AutoBalance evenly spreads data across the cluster’s nodes to achieve balance within a particular file. With full-array rebalancing, AutoBalance moves data between nodes to achieve an overall cluster balance.
+- The space doesnt return to the cluster immidiately it deleted by another job - ShadowStoreDelete which Frees unreferenced blocks and gives the space back to the cluster.
+3. **SmartPools & Caching:**
 
 ### 5. Identity, Security & Quotas
 OneFS is a multi-protocol environment (HDFS, NFS, SMB) that must reconcile different identity models.
