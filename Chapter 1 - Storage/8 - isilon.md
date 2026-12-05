@@ -100,6 +100,12 @@ Background jobs keep the cluster self-healing and balanced without manual interv
 2. **AutoBalance & SmartDedupe:** How does AutoBalance rebalance data across nodes as they're added? When SmartDedupe finds a duplicate block and moves it to a **Shadow Store**, what happens to that block if the original file is later deleted — does the space return to the cluster immediately?
 3. **SmartPools & Caching:** How do File Pool Policies let SmartPools move data between SSD and HDD tiers? What's the difference between L2 (Global) cache and L3 (SmartFlash) cache, and which one matters more for accelerating HDFS metadata lookups?
 
+### 4. Storage Efficiency & the Job Engine - Answers
+1. **Job Engine & FlexProtect:**
+- job engine responsible for taking care of the health and maintenance of the cluster itself which runs across the entire cluster.
+- The impact policy has smartThrottling. This is an intelligent impact control mechanism for the job engine that automatically adjusts the job engine resource usage to maintain client protocol latencies within specified thresholds.
+The job engine allows up to three jobs to be run simultaneously. 
+
 ### 5. Identity, Security & Quotas
 OneFS is a multi-protocol environment (HDFS, NFS, SMB) that must reconcile different identity models.
 
