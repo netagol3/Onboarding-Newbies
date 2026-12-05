@@ -110,6 +110,11 @@ The job engine allows up to three jobs to be run simultaneously.
 - AutoBlanace performs two operations - File-level rebalancing, Full-array rebalancing. For file-level rebalancing, AutoBalance evenly spreads data across the cluster’s nodes to achieve balance within a particular file. With full-array rebalancing, AutoBalance moves data between nodes to achieve an overall cluster balance.
 - The space doesnt return to the cluster immidiately it deleted by another job - ShadowStoreDelete which Frees unreferenced blocks and gives the space back to the cluster.
 3. **SmartPools & Caching:**
+- SmartPools - Runs and moves data between the tiers of nodes within the same cluster.
+- Moving data between tiers happens by policies with priority. The file pool policies are filter rules by path, name, size or file age.
+- L1 is RAM on the node that owns the data and shared with whole the cluster. L3 is SSD on the same node, holds blocks that L2 has pushed out of RAM.
+- L3 matters for acceleration HDFS metadata, because the metadata is heavy and outgrows the L2 RAM capacity but the ssd is also much faster the the hdd.
+
 
 ### 5. Identity, Security & Quotas
 OneFS is a multi-protocol environment (HDFS, NFS, SMB) that must reconcile different identity models.
