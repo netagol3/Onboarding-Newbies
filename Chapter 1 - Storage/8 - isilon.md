@@ -122,6 +122,20 @@ OneFS is a multi-protocol environment (HDFS, NFS, SMB) that must reconcile diffe
 1. **Identity Management:** A user writes a file via NFS using `UID 501`. A Spark job later reads that file via HDFS using the Kerberos principal `user@REALM`. What OneFS component is responsible for proving these are the same identity?
 2. **Smart Quotas:** How does OneFS track **Quota Domains** and enforce quotas without a central NameNode checking every write? What's are the types of Quotas?
 
+### 5. Identity, Security & Quotas
+1. **Identity Management:**
+- Identity management is the process of associating memberships with a user. Once the identity is confirmed, OneFS
+identifies the user and checks for the access that the user has. Managing the identity typically takes place through Active
+Directory or LDAP but could also be through the OneFS local for file providers. after applying any mapping rules, OneFS turns the list of identities into a final access token.
+2. **Smart Quotas:**
+- By the QDB - quota database.
+- types of quotas
+   - None - No enforcement. The quota is accounting only.
+   - Hard - A limit that cannot be exceeded. Disable writes.
+   - Soft - A limit that can be exceeded until a grace period has
+expired. Writes blocked with the grace-period expires
+   - Advisory - An informal limit that can be exceeded. Reaching an advisory quota threshold does not prevent data writes.
+
 ### 6. Connectivity & the HDFS Protocol
 This is the layer our Spark/Hadoop clients actually interact with.
 
